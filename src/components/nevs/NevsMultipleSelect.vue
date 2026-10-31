@@ -1,7 +1,9 @@
 <template>
     <div :style="wrapperStyle" class="nevs-field">
         <span v-if="label!== '' || reserveHeights" class="nevs-field-label">{{ label }}</span>
-        <div class="nevs-select nevs-field-content" ref="fieldContent" @click="dropdownClick">
+        <!-- Reachable with Tab (see dropdownKeyboard); a mouse press does not focus it, so a click only toggles. -->
+        <div class="nevs-select nevs-field-content" :class="{'nevs-select-open': showDropdown}" ref="fieldContent"
+             tabindex="0" @mousedown.prevent @focus="onFieldFocus" @click="dropdownClick">
             <span v-if="selected.length === 0">&nbsp;</span>
             <div @click.stop="removeOption(key)" class="nevs-select-multiple-pill" v-for="(option, key) in selected"
                  :key="key">
@@ -16,13 +18,14 @@
             <Transition name="dropdown">
                 <div v-show="showDropdown" class="nevs-dropdown-frame nevs-dropdown-frame-floating" :style="dropdownStyle">
                     <div class="nevs-dropdown-search-container">
-                        <input @focusout="toggleDropdown" ref="searchField" v-model="search"
+                        <input @focusout="closeDropdown" @keydown="onSearchKeydown" ref="searchField" v-model="search"
                                class="nevs-dropdown-search"
                                type="text"/>
                     </div>
                     <div class="nevs-dropdown-options" :style="optionsStyle">
                         <div v-for="(option, key) in filteredOptions" :key="key"
-                             class="nevs-dropdown-option" @click="selectOption(option)">
+                             class="nevs-dropdown-option" :class="{'nevs-dropdown-option-active': key === highlightIndex}"
+                             @click="selectOption(option)">
                             {{ option.label }}
                         </div>
                     </div>
@@ -36,9 +39,11 @@
 </template>
 
 <script>
+import dropdownKeyboard from "./dropdownKeyboard";
 
 export default {
     name: "NevsMultipleSelect",
+    mixins: [dropdownKeyboard],
     props: {
         width: {
             type: String,
@@ -79,7 +84,9 @@ export default {
             optionsStyle: {},
             search: '',
             searchTimer: null,
-            crossTabReloadHandle: null
+            crossTabReloadHandle: null,
+            // Several options can be picked, so picking one with the keyboard leaves the dropdown open.
+            keyboardClosesOnSelect: false
         }
     },
     computed: {

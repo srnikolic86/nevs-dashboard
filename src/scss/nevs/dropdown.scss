@@ -64,7 +64,8 @@
   cursor: pointer;
 }
 
-.nevs-dropdown-option:hover {
+.nevs-dropdown-option:hover,
+.nevs-dropdown-option-active {
   background: $dropdown-option-hover-background;
 }
 

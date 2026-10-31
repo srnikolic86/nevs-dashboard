@@ -2,6 +2,10 @@
 
 .nevs-select {
   text-align: left;
+  &-open {
+    border: $field-border-focus;
+    background: $field-background-focused;
+  }
   cursor: pointer;
   user-select: none;
   &-multiple-pill {

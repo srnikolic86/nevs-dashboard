@@ -2,7 +2,7 @@
     <div :style="wrapperStyle" class="nevs-field">
         <span v-if="label!== '' || reserveHeights" class="nevs-field-label">{{ label }}</span>
         <input v-model='formattedValue' :readonly="readonly" class="nevs-date-field nevs-field-content" type="text"
-               ref="fieldInput" @focusin="openDropdown" @focusout="hideHint"/>
+               ref="fieldInput" @focusin="openDropdown" @focusout="hideHint" @keydown="onKeydown"/>
         <span v-if="(hint!== '' || reserveHeights) && showHint" class="nevs-field-hint">{{ hint }}</span>
         <!-- Teleported to <body> with fixed coordinates so the picker is never clipped by a scrollable ancestor
              (e.g. a capped modal). -->
@@ -273,12 +273,18 @@ export default {
             // The picker is teleported to <body>, so "outside" must also exclude the picker itself.
             let insideField = this.$el.contains(event.target);
             let insidePicker = this.$refs.picker && this.$refs.picker.contains(event.target);
-            if (!insideField && !insidePicker) {
-                this.showPicker = false;
-                this.showHint = false;
-                this.detachPickerListeners();
-                document.removeEventListener('click', this.handleClickOutside);
-            }
+            if (!insideField && !insidePicker) this.closePicker();
+        },
+        // Leaving the field with the keyboard closes the picker the way a click elsewhere does; Tab still moves
+        // on to the next field as usual.
+        onKeydown(event) {
+            if ((event.key === 'Tab' || event.key === 'Escape') && this.showPicker) this.closePicker();
+        },
+        closePicker() {
+            this.showPicker = false;
+            this.showHint = false;
+            this.detachPickerListeners();
+            document.removeEventListener('click', this.handleClickOutside);
         },
         formattedToBase() {
             let date = moment(this.formattedValue, this.format, true);
