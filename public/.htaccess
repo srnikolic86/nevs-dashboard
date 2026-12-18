@@ -1,0 +1,7 @@
+# Copied into dist/ by the build. index.html must be revalidated on every load, so the browser's HTTP cache never
+# hands out an index.html that points at an old bundle.
+<IfModule mod_headers.c>
+    <FilesMatch "^index\.html$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
