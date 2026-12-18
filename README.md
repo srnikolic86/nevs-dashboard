@@ -591,7 +591,7 @@ A square avatar-style uploader that previews the selected image and supports rep
 | v-model | Object | value (same _{ id, name, link }_ shape as the file upload)     |
 | size    | String | CSS size of the square (default _'120px'_)                     |
 | accept  | String | outputted into _accept_ of the file input (default _'image/*'_) |
-| camera  | Boolean | adds a button that takes the photo with the webcam (needs HTTPS or localhost; default _false_) |
+| camera  | Boolean | adds a button that takes the photo with the webcam, shown only while the browser reports a camera (needs HTTPS or localhost; default _false_) |
 
 # Image upload
 A square uploader for a single image of a thing rather than a face: unlike _NevsPhotoUpload_ it shows the whole image instead of cropping it. The file is uploaded as soon as it is picked.

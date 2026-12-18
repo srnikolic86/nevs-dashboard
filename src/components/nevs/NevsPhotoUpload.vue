@@ -16,7 +16,7 @@
                   class="nevs-photo-upload-button" @click="uploadClick">
                 <i class="fa-solid fa-upload"></i>
             </span>
-            <span v-show="!uploadInProgress && camera" :title="$LANG.Get('tooltips.takePhoto')"
+            <span v-show="!uploadInProgress && camera && cameraAvailable" :title="$LANG.Get('tooltips.takePhoto')"
                   class="nevs-photo-upload-button" @click="cameraClick">
                 <i class="fa-solid fa-camera"></i>
             </span>
@@ -61,7 +61,7 @@ export default {
     components: {NevsButton},
     props: {
         // Shows a second button that takes the photo with the device's camera (webcam) instead of uploading a file.
-        // The browser only allows camera access on HTTPS (or localhost).
+        // The button only shows while the browser reports a camera; it only allows camera access on HTTPS (or localhost).
         camera: {
             type: Boolean,
             default: false
@@ -91,7 +91,9 @@ export default {
             cameraOpen: false,
             cameraReady: false,
             cameraError: '',
-            cameraStream: null
+            cameraStream: null,
+            // Whether the browser reports a camera (see detectCamera); hides the camera button when it doesn't.
+            cameraAvailable: false
         }
     },
     computed: {
@@ -110,6 +112,9 @@ export default {
         },
         fileData() {
             this.$emit('update:modelValue', this.fileData);
+        },
+        camera() {
+            this.watchCameraDevices();
         }
     },
     methods: {
@@ -132,6 +137,38 @@ export default {
                     vm.fileData = data['file'];
                 }
             });
+        },
+        // Checks whether there is a camera at all. enumerateDevices does not ask for permission; without it the
+        // devices have no labels, but their kind is still reported. No camera API (a page not on HTTPS) counts as none.
+        detectCamera() {
+            let mediaDevices = navigator.mediaDevices;
+            if (!mediaDevices || !mediaDevices.getUserMedia || !mediaDevices.enumerateDevices) {
+                this.cameraAvailable = false;
+                return;
+            }
+            let vm = this;
+            mediaDevices.enumerateDevices()
+                .then((devices) => {
+                    vm.cameraAvailable = devices.some((device) => device.kind === 'videoinput');
+                })
+                .catch(() => {
+                    vm.cameraAvailable = false;
+                });
+        },
+        // While the camera prop is on, follows cameras being plugged in or out (the devicechange event).
+        watchCameraDevices() {
+            let mediaDevices = navigator.mediaDevices;
+            if (mediaDevices && mediaDevices.removeEventListener) {
+                mediaDevices.removeEventListener('devicechange', this.detectCamera);
+            }
+            if (!this.camera) {
+                this.cameraAvailable = false;
+                return;
+            }
+            if (mediaDevices && mediaDevices.addEventListener) {
+                mediaDevices.addEventListener('devicechange', this.detectCamera);
+            }
+            this.detectCamera();
         },
         cameraClick() {
             this.cameraOpen = true;
@@ -208,6 +245,9 @@ export default {
     },
     beforeUnmount() {
         this.closeCamera();
+        if (navigator.mediaDevices && navigator.mediaDevices.removeEventListener) {
+            navigator.mediaDevices.removeEventListener('devicechange', this.detectCamera);
+        }
     },
     mounted() {
         if (this.accept !== undefined) {
@@ -216,6 +256,7 @@ export default {
         if (this.modelValue !== undefined) {
             this.fileData = this.modelValue;
         }
+        this.watchCameraDevices();
     }
 }
 </script>
