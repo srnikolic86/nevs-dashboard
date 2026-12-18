@@ -8,7 +8,8 @@
     "login": "Prijava",
     "add": "Dodaj",
     "save": "Spremi",
-    "back": "Natrag"
+    "back": "Natrag",
+    "capturePhoto": "Snimi"
   },
   "tooltips": {
     "logout": "Odjava",
@@ -21,7 +22,8 @@
     "hideFilters": "Sakrij filtere",
     "clearFilter": "Poništi filter",
     "enableMenuCollapse": "Automatski sakrij izbornik",
-    "disableMenuCollapse": "Zadrži izbornik otvorenim"
+    "disableMenuCollapse": "Zadrži izbornik otvorenim",
+    "takePhoto": "Snimi fotografiju kamerom"
   },
   "modules": {
     "home": "Početna",
@@ -53,7 +55,9 @@
     "allowedFileTypes": "Dozvoljeni formati: PDF, Word, Excel, slike i sl.",
     "dropFilesHere": "Povucite datoteke ovdje ili kliknite za odabir",
     "filters": "Filteri",
-    "noActiveFilters": "Nema aktivnih filtera"
+    "noActiveFilters": "Nema aktivnih filtera",
+    "cameraUnavailable": "Kamera nije dostupna. Provjerite je li kamera spojena i otvorena li je aplikacija preko HTTPS-a.",
+    "cameraDenied": "Pristup kameri nije dopušten. Dopustite pristup kameri u postavkama preglednika i pokušajte ponovno."
   },
   "alerts": {
     "passwordResetSuccessful": "Nova lozinka je poslana na unesenu e-mail adresu ako postoji korisnički račun s tom e-mail adresom.",

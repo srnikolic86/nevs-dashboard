@@ -8,7 +8,8 @@
     "login": "Login",
     "add": "Add",
     "save": "Save",
-    "back": "Back"
+    "back": "Back",
+    "capturePhoto": "Capture"
   },
   "tooltips": {
     "logout": "Logout",
@@ -21,7 +22,8 @@
     "hideFilters": "Hide filters",
     "clearFilter": "Clear filter",
     "enableMenuCollapse": "Auto-collapse menu",
-    "disableMenuCollapse": "Keep menu expanded"
+    "disableMenuCollapse": "Keep menu expanded",
+    "takePhoto": "Take a photo with the camera"
   },
   "modules": {
     "home": "Home",
@@ -52,7 +54,9 @@
     "allowedFileTypes": "Allowed formats: PDF, Word, Excel, images, etc.",
     "dropFilesHere": "Drop files here or click to select",
     "filters": "Filters",
-    "noActiveFilters": "No active filters"
+    "noActiveFilters": "No active filters",
+    "cameraUnavailable": "The camera is not available. Check that a camera is connected and that the app is open over HTTPS.",
+    "cameraDenied": "Camera access was not allowed. Allow camera access in the browser settings and try again."
   },
   "alerts": {
     "passwordResetSuccessful": "New password was sent to the entered e-mail address if there is an account associated with it.",
