@@ -136,6 +136,34 @@ export default {
             if (Date.now() - lastReload < VERSION_RELOAD_INTERVAL) return;
             sessionStorage.setItem(VERSION_RELOAD_KEY, String(Date.now()));
             window.location.reload();
+        },
+        // Every 30 s and whenever the window becomes visible again: session, maintenance and version check.
+        heartbeat() {
+            let vm = this;
+            this.$API.APICall('get', 'public/heartbeat', {}, (data, success) => {
+                if (!success) {
+                    if (data && data.error === 'maintenance in progress') {
+                        vm.maintenance = true;
+                    }
+                    return;
+                }
+                vm.maintenance = false;
+                vm.maintenanceDate = data.maintenance_date ?? null;
+                vm.maintenanceTime = data.maintenance_time ?? null;
+                vm.maintenanceHours = data.maintenance_hours ?? null;
+                if (vm.$store.state.user !== null && !data.logged_in) {
+                    vm.$store.commit('setUser', null);
+                }
+                // For logged-out windows too, so a login screen left open over a deploy doesn't stay on the old bundle.
+                vm.checkVersion(data.version);
+            }, false);
+        },
+        // A hidden tab's timers are throttled (frozen on mobile, stopped while a laptop sleeps), so check right
+        // away when it comes back instead of letting the user act on an old bundle until the next heartbeat.
+        resolveVisibilityChange() {
+            if (document.visibilityState === 'visible') {
+                this.heartbeat();
+            }
         }
     },
     mounted() {
@@ -175,25 +203,12 @@ export default {
             });
         }, false);
         setInterval(() => {
-            this.$API.APICall('get', 'public/heartbeat', {}, (data, success) => {
-                if (!success) {
-                    if (data && data.error === 'maintenance in progress') {
-                        vm.maintenance = true;
-                    }
-                    return;
-                }
-                vm.maintenance = false;
-                vm.maintenanceDate = data.maintenance_date ?? null;
-                vm.maintenanceTime = data.maintenance_time ?? null;
-                vm.maintenanceHours = data.maintenance_hours ?? null;
-                if (vm.$store.state.user !== null) {
-                    if (!data.logged_in) {
-                        vm.$store.commit('setUser', null);
-                    }
-                    vm.checkVersion(data.version);
-                }
-            }, false);
+            vm.heartbeat();
         }, 30000);
+        document.addEventListener('visibilitychange', this.resolveVisibilityChange);
+    },
+    unmounted() {
+        document.removeEventListener('visibilitychange', this.resolveVisibilityChange);
     }
 }
 
