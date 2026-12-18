@@ -34,6 +34,15 @@ import NevsPopup from "@/components/nevs/NevsPopup.vue";
 import LoginForm from "@/components/general/LoginForm.vue";
 import NevsMainMenu from "@/components/nevs/NevsMainMenu.vue";
 import NevsTopBar from "@/components/nevs/NevsTopBar.vue";
+// The same file the API reports from public/version and public/heartbeat, baked into the bundle at build time,
+// so every window knows which version it is running itself.
+import BundledVersion from "../api/App/version.json";
+
+// A version mismatch reloads at most once per this many ms per tab. If the server is ahead of the bundle it
+// serves (backend uploaded before the frontend, or a build made before the version bump), the reload can't
+// fix the mismatch; this keeps that from turning into a reload loop, while still retrying until it is fixed.
+const VERSION_RELOAD_INTERVAL = 5 * 60 * 1000;
+const VERSION_RELOAD_KEY = 'nevs_version_reload';
 
 export default {
     name: 'App',
@@ -119,12 +128,24 @@ export default {
                     children: []
                 });
             }
+        },
+        // Reloads when the server runs a different version than the bundle in this window.
+        checkVersion(serverVersion) {
+            if (String(serverVersion) === String(BundledVersion.version)) return;
+            let lastReload = parseInt(sessionStorage.getItem(VERSION_RELOAD_KEY) ?? '0', 10);
+            if (Date.now() - lastReload < VERSION_RELOAD_INTERVAL) return;
+            sessionStorage.setItem(VERSION_RELOAD_KEY, String(Date.now()));
+            window.location.reload();
         }
     },
     mounted() {
         window.addEventListener('resize', this.resolveWindowResize);
         this.resolveWindowResize();
         let vm = this;
+        // Windows still running a bundle from before this change compare the server version with this shared cookie.
+        // Clearing it makes each of them see a mismatch and reload into this bundle, instead of only the first one.
+        // Can be removed once no such bundles are left open.
+        this.$HELPERS.SetCookie('nevs_version', '', -1);
         this.$API.APICall('get', 'public/version', {}, (data, success) => {
             if (!success) {
                 if (data && data.error === 'maintenance in progress') {
@@ -135,10 +156,7 @@ export default {
             vm.maintenanceDate = data.maintenance_date ?? null;
             vm.maintenanceTime = data.maintenance_time ?? null;
             vm.maintenanceHours = data.maintenance_hours ?? null;
-            if (data.version !== this.$HELPERS.GetCookie('nevs_version')) {
-                this.$HELPERS.SetCookie('nevs_version', data.version);
-                window.location.reload(true);
-            }
+            vm.checkVersion(data.version);
         });
         this.$API.APICall('get', 'session', {}, (data, success) => {
             if (success) {
@@ -172,10 +190,7 @@ export default {
                     if (!data.logged_in) {
                         vm.$store.commit('setUser', null);
                     }
-                    if (data.version !== this.$HELPERS.GetCookie('nevs_version')) {
-                        this.$HELPERS.SetCookie('nevs_version', data.version);
-                        window.location.reload(true);
-                    }
+                    vm.checkVersion(data.version);
                 }
             }, false);
         }, 30000);
